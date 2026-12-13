@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>FashXtreme HR Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: sticky header with two views, KPI strip first, then charts in a responsive grid; navy and one coral highlight */
+:root{--bg:#F5F6F8;--surface:#FFFFFF;--ink:#1B1F2A;--muted:#5F6675;--line:#E1E4EA;--navy:#1F2A44;--series:#1F2A44;--series2:#7F8BA8;--accent:#C23620;--soft:#E8ECF5;--ok:#2E7D32;--okbg:#E3F1E4;--warn:#9A5B00;--warnbg:#FFF1DB;--bad:#B3261E;--badbg:#FCE4E2;--font:'Inter',Arial,sans-serif;--head:'Space Grotesk','Inter',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151C;--surface:#1A1F2B;--ink:#ECEFF5;--muted:#A3ABBD;--line:#2B3242;--navy:#0F1524;--series:#9FB0D9;--series2:#56637F;--accent:#E0583F;--soft:#232B3F;--ok:#7CCB80;--okbg:#1E3322;--warn:#E7AE55;--warnbg:#3A2C14;--bad:#F2877F;--badbg:#3C1E1C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151C;--surface:#1A1F2B;--ink:#ECEFF5;--muted:#A3ABBD;--line:#2B3242;--navy:#0F1524;--series:#9FB0D9;--series2:#56637F;--accent:#E0583F;--soft:#232B3F;--ok:#7CCB80;--okbg:#1E3322;--warn:#E7AE55;--warnbg:#3A2C14;--bad:#F2877F;--badbg:#3C1E1C;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;margin:0}
+h1,h2{font-family:var(--head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.35rem}h2{font-size:1rem}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{background:var(--navy);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:10}
+.in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-size:.8rem;font-weight:700;color:#fff}
+.hd h1{flex:1;min-width:180px;color:#fff}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid #56637F;background:none;color:#fff;border-radius:99px;padding:7px 16px;font-weight:600;font-size:.88rem;min-height:40px}
+.tab[aria-selected=true]{background:#fff;color:var(--navy);border-color:#fff}
+main{padding-block:20px 48px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 14px;font-size:.84rem;margin-bottom:16px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:16px}
+.kpi,.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.kpi .l{color:var(--muted);font-size:.8rem}
+.kpi .v{font-family:var(--head);font-size:2rem;font-weight:700;line-height:1.1;margin-top:4px}
+.kpi .d{font-size:.8rem;margin-top:4px;color:var(--muted)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card h2{margin-bottom:12px}
+.muted{color:var(--muted)}.small{font-size:.82rem}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;align-items:center;gap:10px;margin:9px 0;font-size:.88rem}
+.hb .t{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.hb .t i{display:block;height:100%;background:var(--series);border-radius:6px}
+.hb b{font-variant-numeric:tabular-nums}
+svg text{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.75rem;font-weight:600;background:var(--soft);color:var(--muted)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.ok{background:var(--okbg);color:var(--ok)}.chip.bad{background:var(--badbg);color:var(--bad)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list li:last-child{border:0}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.btn{border:1px solid var(--navy);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:.85rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
+.prog{position:relative;height:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin:28px 0 30px}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:8px;max-width:100%}
+.prog s{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line);text-decoration:none}
+.prog s span{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--muted)}
+.prog s em{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:.65rem;font-style:normal;color:var(--muted)}
+.big{font-family:var(--head);font-size:2.6rem;font-weight:700;line-height:1}
+.hidden{display:none}
+</style>
+<header><div class="in hd"><span class="logo">FX</span><h1>FashXtreme HR Dashboard</h1><div class="tabs" role="tablist"><button class="tab" role="tab" id="t1" aria-selected="true" data-v="hr">HR overview</button><button class="tab" role="tab" id="t2" aria-selected="false" data-v="rev">Revenue tracker</button></div></div></header>
+<main class="in">
+<section id="hr">
+ <div class="note">Sample data for the project. Figures are illustrative, not FashXtreme records.</div>
+ <div class="kpis" id="kpis"></div>
+ <div class="grid">
+  <div class="card"><h2>Headcount by team</h2><div id="c-team"></div></div>
+  <div class="card"><h2>Attendance, last six months</h2><div id="c-att"></div></div>
+  <div class="card"><h2>Approved leave days this month</h2><div id="c-leave"></div></div>
+  <div class="card"><h2>Hiring pipeline</h2><div id="c-hire"></div></div>
+  <div class="card"><h2>Review cycle progress</h2><div id="c-rev"></div></div>
+  <div class="card"><h2>Needs HR attention</h2><ul class="list" id="c-todo"></ul></div>
+ </div>
+</section>
+<section id="rev" class="hidden">
+ <div class="grid" style="margin-bottom:16px">
+  <div class="card"><div class="small muted">Verified revenue</div><div class="big" id="r-total">Rs 0</div><div class="prog" id="r-prog" aria-hidden="true"></div><div class="small muted" id="r-next"></div></div>
+  <div class="card"><div class="small muted">Marks for Q3 (out of 10)</div><div class="big" id="r-marks">0</div><p class="small muted" style="margin:10px 0 0">One mark for each completed Rs 500, up to 10 marks at Rs 5,000. Below Rs 500, or without valid payment evidence, is 0.</p></div>
+ </div>
+ <div class="card" style="margin-bottom:16px"><h2>Add a sale</h2>
+  <div class="fields">
+   <div><label for="f-date">Date</label><input type="date" id="f-date"></div>
+   <div><label for="f-buyer">Customer or buyer</label><input type="text" id="f-buyer"></div>
+   <div><label for="f-what">Service or product delivered</label><input type="text" id="f-what"></div>
+   <div><label for="f-inv">Invoice or receipt no.</label><input type="text" id="f-inv"></div>
+   <div><label for="f-amt">Amount (Rs)</label><input type="number" id="f-amt" min="0" step="1" inputmode="numeric"></div>
+   <div><label for="f-pay">Payment mode and reference</label><input type="text" id="f-pay" placeholder="UPI or bank, reference no."></div>
+  </div>
+  <p class="small muted">Add a sale only after the money has arrived and you hold the invoice and payment record. This tracker does not store the proof, so keep those files for the report annexure.</p>
+  <button class="btn primary" id="f-add">Add sale</button> <span class="small" id="f-msg" role="status"></span>
+ </div>
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h2 style="margin:0">Sales record</h2><button class="btn sm" id="f-copy">Copy as text</button></div><div class="tw"><table><thead><tr><th>Date</th><th>Buyer</th><th>Delivered</th><th>Invoice</th><th>Amount</th><th>Payment</th><th></th></tr></thead><tbody id="r-rows"></tbody></table></div><p class="small muted" id="r-empty">No sales recorded yet.</p></div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function inr(n){return "Rs "+Math.round(n).toString().replace(/(\d)(?=(\d\d)+\d$)/g,"$1,")}
+function hbars(id,rows,unit){var mx=Math.max.apply(null,rows.map(function(r){return r[1]}));$(id).innerHTML=rows.map(function(r){return '<div class="hb"><span>'+esc(r[0])+'</span><span class="t"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></span><b>'+r[1]+(unit||"")+'</b></div>'}).join("")}
+/* ----- HR overview (sample) ----- */
+var team=[["Brand Partnerships",14],["Operations",11],["Merchandising",8],["Customer Experience",7],["Finance",4],["People and Culture",4]];
+var hc=team.reduce(function(a,t){return a+t[1]},0);
+var leaveTypes=[["Annual",21],["Casual",9],["Sick",6]];
+var pipe=[["Applied",120],["Screened",46],["Interviewed",18],["Offered",6],["Joined",4]];
+var att=[["Jul",92],["Aug",93],["Sep",91],["Oct",94],["Nov",95],["Dec",94]];
+var rev=[["Goals set",48],["Self-review submitted",31],["Manager reviewed",19],["Acknowledged",12]];
+$("#kpis").innerHTML=[["Headcount",hc,"Across 6 teams"],["Open positions",5,"4 hired this quarter"],["Leave waiting for approval",7,"2 older than 3 days"],["Average attendance",att[5][1]+"%","Up from "+att[0][1]+"% in July"]].map(function(k){return '<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="d">'+k[2]+'</div></div>'}).join("");
+hbars("#c-team",team);hbars("#c-leave",leaveTypes,"");hbars("#c-hire",pipe);
+$("#c-rev").innerHTML=rev.map(function(r){var p=Math.round(r[1]/hc*100);return '<div class="hb"><span>'+esc(r[0])+'</span><span class="t"><i style="width:'+p+'%"></i></span><b>'+r[1]+' ('+p+'%)</b></div>'}).join("");
+(function(){var W=420,H=190,l=34,r=10,t=14,b=26,lo=88,hi=98,pts=att.map(function(a,i){return [l+i*(W-l-r)/(att.length-1),t+(hi-a[1])/(hi-lo)*(H-t-b)]});
+ var g="";[88,92,96].forEach(function(v){var y=t+(hi-v)/(hi-lo)*(H-t-b);g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(l-6)+'" y="'+(y+4)+'" text-anchor="end">'+v+'%</text>'});
+ var d=pts.map(function(p,i){return (i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");
+ var lab=att.map(function(a,i){return '<text x="'+pts[i][0]+'" y="'+(H-8)+'" text-anchor="middle">'+a[0]+'</text>'}).join("");
+ var last=pts[pts.length-1];
+ $("#c-att").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Attendance by month: '+att.map(function(a){return a[0]+" "+a[1]+"%"}).join(", ")+'">'+g+'<path d="'+d+'" fill="none" stroke="var(--series)" stroke-width="2.5" stroke-linejoin="round"/>'+pts.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--series)"/>'}).join("")+'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="6" fill="var(--accent)"/><text x="'+last[0]+'" y="'+(last[1]-12)+'" text-anchor="end" style="fill:var(--ink);font-weight:700">'+att[5][1]+'%</text>'+lab+'</svg>'})();
+$("#c-todo").innerHTML=[["7 leave requests waiting","Approve",1],["3 profile changes to approve","Approve",1],["2 documents to verify","Verify",1],["17 self-reviews not yet submitted","Remind",0]].map(function(x){return '<li><span>'+x[0]+'</span><span class="chip '+(x[2]?"warn":"")+'">'+x[1]+'</span></li>'}).join("");
+/* ----- Revenue tracker (your own entries, stored in this browser) ----- */
+var KEY="fx-rev-v1",rows=[];
+try{var j=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(j))rows=j}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function drawRev(){
+ var tot=rows.reduce(function(a,r){return a+r.amt},0),marks=Math.min(10,Math.floor(tot/500));
+ $("#r-total").textContent=inr(tot);$("#r-marks").textContent=marks;
+ var ticks="";for(var k=1;k<=10;k++){ticks+='<s style="left:'+(k*10)+'%">'+(k%2===0?'<span>'+inr(k*500).replace("Rs ","")+'</span>':"")+'<em>'+k+'</em></s>'}
+ $("#r-prog").innerHTML=ticks+'<i style="width:'+Math.min(100,tot/5000*100)+'%"></i>';
+ $("#r-next").textContent=marks>=10?"Full marks reached.":"Rs "+(500*(marks+1)-tot).toLocaleString("en-IN")+" more for the next mark. Numbers above the bar are marks, numbers below are rupees.";
+ $("#r-rows").innerHTML=rows.map(function(r,i){return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.buyer)+'</td><td>'+esc(r.what)+'</td><td>'+esc(r.inv)+'</td><td>'+inr(r.amt)+'</td><td>'+esc(r.pay)+'</td><td><button class="btn sm" data-del="'+i+'">Remove</button></td></tr>'}).join("");
+ $("#r-empty").hidden=rows.length>0;
+}
+$("#f-add").addEventListener("click",function(){
+ var d=$("#f-date").value,b=$("#f-buyer").value.trim(),w=$("#f-what").value.trim(),inv=$("#f-inv").value.trim(),a=Math.round(+$("#f-amt").value),p=$("#f-pay").value.trim(),m=$("#f-msg");
+ if(!d||!b||!w||!inv||!p||!(a>0)){m.textContent="Fill every field, including invoice number and payment reference.";return}
+ rows.push({date:d,buyer:b,what:w,inv:inv,amt:a,pay:p});save();
+ ["f-buyer","f-what","f-inv","f-amt","f-pay"].forEach(function(i){$("#"+i).value=""});m.textContent="Added.";drawRev()});
+$("#r-rows").addEventListener("click",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-del");if(i!==null&&i!==undefined){rows.splice(+i,1);save();drawRev()}});
+$("#f-copy").addEventListener("click",function(){var t="Date | Buyer | Delivered | Invoice | Amount (Rs) | Payment\n"+rows.map(function(r){return [r.date,r.buyer,r.what,r.inv,r.amt,r.pay].join(" | ")}).join("\n")+"\nTotal verified revenue: "+inr(rows.reduce(function(a,r){return a+r.amt},0));
+ try{navigator.clipboard.writeText(t).then(function(){$("#f-msg").textContent="Copied."},function(){$("#f-msg").textContent="Copy is blocked here."})}catch(e){$("#f-msg").textContent="Copy is blocked here."}});
+document.querySelector(".tabs").addEventListener("click",function(e){var v=e.target.getAttribute&&e.target.getAttribute("data-v");if(!v)return;
+ $("#hr").classList.toggle("hidden",v!=="hr");$("#rev").classList.toggle("hidden",v!=="rev");$("#t1").setAttribute("aria-selected",v==="hr");$("#t2").setAttribute("aria-selected",v==="rev");try{location.hash=v}catch(x){}});
+$("#f-date").value=new Date().toISOString().slice(0,10);
+drawRev();
+if(location.hash==="#rev")$("#t2").click();
+})();
+</script>
+
+</body></html>
